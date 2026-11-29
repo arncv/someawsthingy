@@ -19,6 +19,7 @@ test('a shared case URL explains denial and shows evidence without an API', asyn
 
   await page.getByRole('link', { name: 'Find a grant outside the boundary' }).click()
   await expect(page).toHaveURL(/#direct-user-grant$/)
+  await expect(page.getByRole('heading', { name: 'Find a grant outside the boundary' })).toBeVisible()
   await page.getByLabel('Request', { exact: true }).selectOption('1')
   await expect(page.locator('.panel').last().getByText('Implicit deny', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Scenario workbench' })).toHaveCount(0)
