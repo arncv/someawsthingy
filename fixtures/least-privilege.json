@@ -1,0 +1,78 @@
+{
+  "id": "least-privilege",
+  "title": "Narrow an identity policy",
+  "provenance": {
+    "origin": "Synthetic",
+    "author": "SecurityAtlas contributors",
+    "license": "CC0-1.0",
+    "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+  },
+  "study": {
+    "mechanism": "An identity policy grants an IAM user permission when its action and resource match the request.",
+    "weakness": "The original resource pattern covers every object key in the bucket.",
+    "demonstration": "Compare reads under reports/ and private/ with the broad allow.",
+    "evidence": "The broad statement matches both reads. The narrower statement matches the report only.",
+    "remediation": "Replace the broad resource pattern with the reports/ prefix.",
+    "validation": "Replay both reads and check that the report remains allowed while the private object has no matching grant.",
+    "limitations": "The demonstration covers GetObject only. It says nothing about listing the bucket or other services."
+  },
+  "input": {
+    "schema_version": 1,
+    "account": "111122223333",
+    "bucket": "iamscope-synthetic",
+    "requests": [
+      {
+        "id": "report",
+        "principal": "arn:aws:iam::111122223333:user/reporting",
+        "action": "s3:GetObject",
+        "resource": "arn:aws:s3:::iamscope-synthetic/reports/summary.txt"
+      },
+      {
+        "id": "private",
+        "principal": "arn:aws:iam::111122223333:user/reporting",
+        "action": "s3:GetObject",
+        "resource": "arn:aws:s3:::iamscope-synthetic/private/notes.txt"
+      }
+    ],
+    "before": {
+      "identity": [
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ReadAll",
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::iamscope-synthetic/*"
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "identity": [
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ReadReports",
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::iamscope-synthetic/reports/*"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "before": [
+      "allow",
+      "allow"
+    ],
+    "after": [
+      "allow",
+      "implicit_deny"
+    ]
+  }
+}

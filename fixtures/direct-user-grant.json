@@ -1,0 +1,114 @@
+{
+  "id": "direct-user-grant",
+  "title": "Find a grant outside the boundary",
+  "provenance": {
+    "origin": "Synthetic",
+    "author": "SecurityAtlas contributors",
+    "license": "CC0-1.0",
+    "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+  },
+  "study": {
+    "mechanism": "In the same account, a resource policy can grant a user ARN access directly. An implicit deny in its boundary does not limit that direct grant.",
+    "weakness": "The bucket policy independently grants the private read to the user.",
+    "demonstration": "Compare the request with and without the direct bucket grant using the same identity policy and boundary.",
+    "evidence": "The private read has a matching bucket allow even though the identity policy and boundary do not grant it.",
+    "remediation": "Remove the unintended direct grant and preserve the intended report permission.",
+    "validation": "Replay both reads. Add a matching explicit deny in a separate test to verify that it overrides the direct grant.",
+    "limitations": "This example assumes exact IAM user principals and bucket-owner-enforced ownership. It does not represent role or session grants."
+  },
+  "input": {
+    "schema_version": 1,
+    "account": "111122223333",
+    "bucket": "iamscope-synthetic",
+    "requests": [
+      {
+        "id": "report",
+        "principal": "arn:aws:iam::111122223333:user/reporting",
+        "action": "s3:GetObject",
+        "resource": "arn:aws:s3:::iamscope-synthetic/reports/summary.txt"
+      },
+      {
+        "id": "private",
+        "principal": "arn:aws:iam::111122223333:user/reporting",
+        "action": "s3:GetObject",
+        "resource": "arn:aws:s3:::iamscope-synthetic/private/notes.txt"
+      }
+    ],
+    "before": {
+      "identity": [
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ReadReports",
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::iamscope-synthetic/reports/*"
+            }
+          ]
+        }
+      ],
+      "boundary": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "ReadReports",
+            "Effect": "Allow",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::iamscope-synthetic/reports/*"
+          }
+        ]
+      },
+      "bucket": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "GrantUserPrivateRead",
+            "Effect": "Allow",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::iamscope-synthetic/private/*",
+            "Principal": {
+              "AWS": "arn:aws:iam::111122223333:user/reporting"
+            }
+          }
+        ]
+      }
+    },
+    "after": {
+      "identity": [
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ReadReports",
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::iamscope-synthetic/reports/*"
+            }
+          ]
+        }
+      ],
+      "boundary": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "ReadReports",
+            "Effect": "Allow",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::iamscope-synthetic/reports/*"
+          }
+        ]
+      }
+    }
+  },
+  "expected": {
+    "before": [
+      "allow",
+      "allow"
+    ],
+    "after": [
+      "allow",
+      "implicit_deny"
+    ]
+  }
+}
