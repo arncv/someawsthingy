@@ -94,7 +94,7 @@ function Workbench({ study }: { study: Study }) {
         throw new Error(body.detail.map((item: { loc: string[]; msg: string }) =>
           `${item.loc.join('.')}: ${item.msg}`).join('\n'))
       }
-      if (!response.ok) throw new Error('Start the FastAPI workbench on port 8000 and retry.')
+      if (!response.ok) throw new Error('Start the FastAPI workbench on port 8010 and retry.')
       setRun({ result: await response.json(), policies: payload })
     } catch (failure) {
       setError(String(failure))

@@ -18,14 +18,14 @@ npm --cache /tmp/iamscope-npm --prefix frontend ci
 Run the API and frontend in separate terminals:
 
 ```bash
-.venv/bin/python -m uvicorn iamscope.api:app --host 127.0.0.1 --port 8000
+.venv/bin/python -m uvicorn iamscope.api:app --host 127.0.0.1 --port 8010
 ```
 
 ```bash
 npm --prefix frontend run dev -- --host 0.0.0.0
 ```
 
-Open the frontend on port 5173. Select a research case and use **Scenario workbench** to edit a copy of its synthetic comparison JSON. Vite forwards the comparison to the local API. FastAPI also provides an OpenAPI schema and interactive docs on port 8000.
+Open the frontend on port 5173. Select a research case and use **Scenario workbench** to edit a copy of its synthetic comparison JSON. Vite forwards the comparison to the local API. FastAPI also provides an OpenAPI schema and interactive docs on port 8010.
 
 - `POST /compare` accepts the `input` from any fixture. It compares both policy sets against the same ordered requests.
 - `POST /evaluate` accepts the same `schema_version`, `account`, and `bucket` fields, plus one `request` and one `policies` object. Responses include the rule identifier, matching policy statements, and a graph derived from the evidence. An unsupported decision indicates that an input requires semantics outside the model. HTTP 422 means the request body failed schema validation.
