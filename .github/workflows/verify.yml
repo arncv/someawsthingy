@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,9 +30,13 @@ jobs:
       - run: npm --prefix frontend ci
       - run: npm --prefix frontend run check
       - run: npm --prefix frontend run build
-      - run: npx playwright install --with-deps chromium
-        working-directory: frontend
-      - run: npm --prefix frontend test
+      - name: Run browser smoke test with runner Chrome
+        run: |
+          IAMSCOPE_CHROMIUM="$(command -v google-chrome)"
+          test -x "$IAMSCOPE_CHROMIUM"
+          "$IAMSCOPE_CHROMIUM" --version
+          export IAMSCOPE_CHROMIUM
+          npm --prefix frontend test
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
