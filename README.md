@@ -10,6 +10,7 @@ From the repository root with Python 3.12 and Node.js 24:
 
 ```bash
 python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip==26.3
 .venv/bin/python -m pip install -r requirements-dev.txt
 npm --cache /tmp/iamscope-npm --prefix frontend ci
 .venv/bin/python -m iamscope.export
